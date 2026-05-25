@@ -1,0 +1,102 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kubo-pos-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      APP_PORT: 3000
+      API_PREFIX: api/v1
+      APP_TIMEZONE: America/Santo_Domingo
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+      DATABASE_URL: postgresql://kubo:kubo_dev_password@postgres:5432/kubo_pos
+      DIRECT_URL: postgresql://kubo:kubo_dev_password@postgres:5432/kubo_pos
+      REDIS_URL: redis://redis:6379/0
+      REDIS_TLS: "false"
+      SESSION_TTL_SECONDS: 86400
+      JWT_ACCESS_SECRET: change-me-access-secret-with-at-least-32-characters
+      JWT_REFRESH_SECRET: change-me-refresh-secret-with-at-least-32-characters
+      JWT_ACCESS_TTL: 15m
+      JWT_REFRESH_TTL: 7d
+      PASSWORD_PEPPER: change-me-password-pepper-with-at-least-32-characters
+      DGII_ENVIRONMENT: staging
+      DGII_REPORT_TIMEZONE: America/Santo_Domingo
+      DGII_DEFAULT_ITBIS_RATE: 18
+      DGII_EXPORT_ENCODING: windows-1252
+      DGII_EXPORT_DELIMITER: "|"
+      SYNC_BATCH_SIZE: 500
+      SYNC_MAX_RETRIES: 5
+      SYNC_CONFLICT_STRATEGY: SERVER_REVIEW
+      POS_DEVICE_TOKEN_TTL_DAYS: 90
+      OCR_PROVIDER: openai
+      OCR_MODEL: gpt-4.1-mini
+      OCR_MAX_FILE_MB: 10
+      OPENAI_API_KEY: change-me-openai-api-key
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_PATH: ./storage
+      TUNNEL_REQUIRED: "false"
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - kubo-private
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: kubo-pos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kubo_pos
+      POSTGRES_USER: kubo
+      POSTGRES_PASSWORD: kubo_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - kubo-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kubo -d kubo_pos"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kubo-private
+
+  redis:
+    image: redis:7-alpine
+    container_name: kubo-pos-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - kubo-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kubo-private
+
+  tunnel:
+    image: alpine:3.20
+    container_name: kubo-pos-tunnel-placeholder
+    profiles:
+      - tunnel
+    command: ["sh", "-c", "echo Configure secure DB tunnel provider for staging/production && sleep infinity"]
+    networks:
+      - kubo-private
+
+volumes:
+  kubo-postgres-data:
+  kubo-redis-data:
+
+networks:
+  kubo-private:
+    driver: bridge

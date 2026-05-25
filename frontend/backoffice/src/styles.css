@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --kubo-bg: #f6f7f9;
+  --kubo-surface: #ffffff;
+  --kubo-surface-muted: #f1f5f9;
+  --kubo-border: #d9e2ec;
+  --kubo-border-strong: #cbd5e1;
+  --kubo-text: #111827;
+  --kubo-muted: #64748b;
+  --kubo-primary: #0f766e;
+  --kubo-primary-hover: #115e59;
+  --kubo-success: #16a34a;
+  --kubo-info: #2563eb;
+  --kubo-warning: #f59e0b;
+  --kubo-danger: #dc2626;
+  --kubo-radius-sm: 4px;
+  --kubo-radius-md: 6px;
+  --kubo-shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.07);
+  --kubo-shadow-raised: 0 10px 24px rgba(15, 23, 42, 0.08);
+  --kubo-control-height: 40px;
+  --kubo-touch-target: 48px;
+  --kubo-focus: 0 0 0 3px rgba(15, 118, 110, 0.18);
+  color: var(--kubo-text);
+  background: var(--kubo-bg);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--kubo-bg);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--kubo-focus);
+}
+
+@layer components {
+  .panel {
+    border: 1px solid var(--kubo-border);
+    border-radius: var(--kubo-radius-md);
+    background: var(--kubo-surface);
+    box-shadow: var(--kubo-shadow-panel);
+  }
+
+  .control {
+    @apply w-full px-3 text-sm text-slate-900 placeholder:text-slate-400;
+    height: var(--kubo-control-height);
+    border: 1px solid var(--kubo-border);
+    border-radius: var(--kubo-radius-sm);
+    background: var(--kubo-surface);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .control:hover {
+    border-color: var(--kubo-border-strong);
+  }
+
+  .label {
+    @apply text-xs font-medium uppercase tracking-normal text-slate-500;
+  }
+
+  .icon-button {
+    @apply inline-flex h-9 w-9 items-center justify-center text-slate-700 transition hover:bg-slate-100;
+    border: 1px solid var(--kubo-border);
+    border-radius: var(--kubo-radius-sm);
+    background: var(--kubo-surface);
+  }
+
+  .numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-receipt {
+    display: none;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #print-receipt,
+  #print-receipt * {
+    visibility: visible;
+  }
+
+  #print-receipt {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    padding: 10mm;
+    color: #020617;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  @page {
+    margin: 0;
+    size: 80mm auto;
+  }
+}
